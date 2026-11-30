@@ -44,13 +44,16 @@ class Export
 					if($sc === TRUE)
 					{
             $price_list = $this->ci->orders_model->price_list_name($order->PriceList, $order->SpecialPriceList);
+						$posting_date = date_create($order->DocDate);
+						$delivery_date = date_create($order->DocDueDate);
+						$diff = intval(date_diff($posting_date, $delivery_date)->format('%a'));
 						//--- header data
 						$arr = array(
 							'U_WEB_ORNO' => $order->code,
 							'DocType' => 'I',
 							'CANCELED' => 'N',
 							'DocDate' => date('Y-m-d H:i:s'),
-							'DocDueDate' => date('Y-m-d H:i:s', strtotime('+3 days')),
+							'DocDueDate' => $diff == 3 ? date('Y-m-d H:i:s', strtotime('+3 days')) : date('Y-m-d H:i:s', strtotime($order->DocDueDate)),
 							'CardCode' => $order->CardCode,
 							'CardName' => $order->CardName,
 							'PayToCode' => $order->PayToCode,
