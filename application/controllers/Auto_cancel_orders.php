@@ -34,32 +34,43 @@ class Auto_cancel_orders extends CI_Controller
         }
 
         if (! empty($orders))
-        {
+        {          
           $arr = array(
+            'Approved' => 'R',
+            'Approver' => 'System',
+            'ApproveDate' => now(),
+            'Approval_status' => 'R',
+            'credit_approval' => 'R',            
+            'credit_case_status' => 'C',
             'Status' => -1,
             'DocNum' => NULL,
             'Message' => NULL,
             'sap_date' => NULL,
             'temp_date' => NULL,
             'isCancel' => 1,
-            'cancel_by' => 'system',
+            'cancel_by' => 'System',
             'cancel_date' => date('Y-m-d H:i:s')
+          );
+
+          $lrr = array(
+            'status' => 'R',
+            'reject_text' => 'ไม่ได้แนบเอกสารเพื่อขออนุมัติ Cr. เกินวันที่กำหนด'
           );
 
           foreach($orders as $order)
           {
-            $cancelled = $this->db->where_in('code', $order)->update('orders', $arr);
-
-            if ($cancelled)
+            if($this->db->where_in('code', $order)->update('orders', $arr))
             {
+              $this->db->where_in('order_code', $order)->update('order_detail', $lrr);
+
               $log = array(
                 'orders_code' => json_encode($order),
                 'status' => 'success'
               );
 
-              $this->db->insert('order_cancel_logs', $log);
+              $this->db->insert('order_cancel_logs', $log);  
             }
-            else
+            else 
             {
               $log = array(
                 'orders_code' => json_encode($order),
@@ -67,7 +78,7 @@ class Auto_cancel_orders extends CI_Controller
               );
 
               $this->db->insert('order_cancel_logs', $log);
-            }
+            }            
           }          
         }
       }

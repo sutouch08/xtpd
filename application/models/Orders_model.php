@@ -181,6 +181,17 @@ class Orders_model extends CI_Model
   }  
 
 
+  public function update_details($code, array $ds = array())
+  {
+    if( ! empty($code) && ! empty($ds))
+    {
+      return $this->db->where('order_code', $code)->update($this->td, $ds);
+    }
+
+    return FALSE;
+  }
+
+
   public function update_details_by_batch(array $ds = array())
   {
     if( ! empty($ds))
